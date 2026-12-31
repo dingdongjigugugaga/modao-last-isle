@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>末岛 · 加载</title>
+<body><script>
+(async()=>{
+ if(parent===window){location.replace('index.html');return}
+ const lobby=parent.game102
+ window.room102=parent.session102
+ window.ready102=()=>{
+  const style=document.createElement('style')
+  style.textContent='#hud header small{font-size:12px;letter-spacing:.5px} @media(max-width:1080px){#hud header small{display:block;max-width:48vw;line-height:1.55}}'
+  document.head.append(style)
+  lobby.ready()
+ }
+ try{
+  const meta=await (await fetch('build.json',{cache:'no-cache'})).json()
+  let loaded=0
+  const files=new Array(meta.files.length)
+  const jobs=meta.files.map((f,i)=>({f,i}))
+  async function worker(){
+   while(jobs.length){
+    const {f,i}=jobs.shift()
+    for(let t=0;t<3;t++){
+     try{
+      const res=await fetch(f.name,{cache:t?'reload':'default'})
+      if(!res.ok)throw Error(res.status)
+      const data=await res.arrayBuffer()
+      if(data.byteLength!==f.bytes)throw Error('下载不完整')
+      files[i]=data;loaded+=f.bytes;lobby.progress(Math.round(99*loaded/meta.size));break
+     }catch(e){if(t===2)throw e}
+    }
+   }
+  }
+  await Promise.all([worker(),worker(),worker()])
+  const response=new Response(new Blob(files).stream().pipeThrough(new DecompressionStream('gzip')))
+  const html=await response.text()
+  lobby.progress(100)
+  document.open()
+  const fail=()=>lobby.fail('场景启动失败，请检查浏览器硬件加速。')
+  window.addEventListener('error',fail,{once:true})
+  document.write(html);document.close()
+  window.removeEventListener('error',fail)
+ }catch(e){console.error(e);lobby.fail('资源加载失败，请用新版 Edge 或 Chrome 刷新重试。')}
+})()
+</script></body></html>

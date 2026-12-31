@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%2315272a'/%3E%3Cpath d='M7 27L18 5l11 22-11-5z' fill='%23edbb7a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0c191c"><title>末岛 · 长夜同行</title>
+<link rel="stylesheet" href="isle.css">
+</head><body>
+<main>
+<header><svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="17"/><path d="M22 0v10m0 24v10M0 22h10m24 0h10M11 30l12-18 10 18-11-6z"/></svg><span>方舟航行局<br><small>ARK &nbsp; / &nbsp; 102</small></span></header>
+<section id="start">
+ <div class="sub">THE LAST ISLE　 /　合作试玩版</div>
+ <h1>末岛</h1>
+ <div class="chapter">长夜同行</div>
+ <div class="buttons">
+  <button id="solo" class="gold">单人模式 <span>继续旅程　↗</span></button>
+  <button id="multi">多人模式 <span>2 – 4 人　↗</span></button>
+ </div>
+ <p>一昼夜 120 分钟　·　17:00 入夜<br>夜间感染者听得更远，追得更快。</p>
+</section>
+<section id="setup" hidden>
+ <div class="sub" id="network">末岛　/　长夜同行</div>
+ <h2>小队集合</h2>
+ <label>你的呼号<input id="name" maxlength="10" placeholder="输入昵称" autocomplete="off"></label>
+ <label>创建房间时的集合点<select id="place"><option value="ark">方舟 · 自由出航</option><option value="south">槐安里 · 雨夜隔离站</option></select></label>
+ <button class="gold" id="create">创建房间 <span>生成房间号　＋</span></button>
+ <div class="or">或加入队友</div>
+ <div class="join"><input id="code" aria-label="房间号" maxlength="8" spellcheck="false" placeholder="8 位房间号" autocomplete="off"><button id="join">加入房间</button></div>
+ <p>同一航线，共享地面追击与南线物资。任务和背包各自保留。房主离开后本局结束，不写入单人存档。</p>
+ <p class="notice">点对点连接可能向队友显示网络地址，请只与熟人分享房间号。</p>
+ <button class="flat" id="back">←　返回</button>
+</section>
+<section id="wait" hidden>
+ <div class="sub">末岛　/　长夜同行</div>
+ <h2 id="status">正在连接</h2>
+ <div id="ticket" hidden><button id="copy"><strong id="room"></strong><span>复制房间号</span></button><p id="people"></p></div>
+ <p id="help" role="status" aria-live="polite"></p>
+ <progress id="bar" max="100" hidden></progress>
+ <button id="cancel" class="flat">←　返回大厅</button>
+</section>
+<footer>PC · 键鼠游玩　 /　首次加载约 55 MB</footer>
+</main>
+<div id="session" hidden><button id="tag" title="复制房间号"></button><button id="squad" hidden>小队</button><button id="exit">离开</button><div id="roster" hidden></div></div>
+<script src="peer.min.js"></script><script type="module" src="lobby.mjs"></script>
+</body></html>
