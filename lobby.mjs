@@ -37,7 +37,7 @@ function connect(host){
 }
 window.game102={
  progress(n){$('bar').value=n;$('help').textContent=n>=100?'正在装载三维场景…':'加载游戏资源　'+n+'%'},
- ready(){if(!frame?.isConnected)return;document.querySelector('main').hidden=true;frame.style.visibility='visible';$('session').hidden=false;$('tag').hidden=$('squad').hidden=!room;frame.contentWindow.focus()},
+ ready(){if(!frame?.isConnected)return;document.querySelector('main').hidden=true;frame.style.visibility='visible';$('session').hidden=false;$('tag').hidden=$('squad').hidden=!room;$('share').hidden=!room||local;frame.contentWindow.focus()},
  fail
 }
 $('solo').onclick=()=>launch(null)
@@ -47,8 +47,9 @@ $('code').onkeydown=e=>{if(e.key==='Enter')connect(false)}
 $('back').onclick=()=>show('start')
 $('create').onclick=()=>connect(true)
 $('join').onclick=()=>connect(false)
-$('cancel').onclick=()=>location.reload()
-$('exit').onclick=()=>{if(!room||confirm(room.host?'离开将关闭整个房间，确认离开？':'确定离开小队？'))location.reload();else frame.contentWindow.focus()}
+function returnLobby(){history.replaceState(null,'',location.pathname+location.search);location.reload()}
+$('cancel').onclick=returnLobby
+$('exit').onclick=()=>{if(!room||confirm(room.host?'离开将关闭整个房间，确认离开？':'确定离开小队？'))returnLobby();else frame.contentWindow.focus()}
 async function copy(){
  try{await navigator.clipboard.writeText(room.code);const label=$('tag').textContent;$('tag').textContent='已复制 '+room.code;$('copy').querySelector('span').textContent='已复制'
  setTimeout(()=>{$('tag').textContent=label;$('copy').querySelector('span').textContent='复制房间号'},1700)}
@@ -56,6 +57,19 @@ async function copy(){
  frame?.contentWindow.focus()
 }
 $('copy').onclick=$('tag').onclick=copy
+$('share').onclick=async()=>{
+ const link=new URL(location.href)
+ link.hash='join='+room.code
+ try{await navigator.clipboard.writeText(link.href);$('share').textContent='已复制邀请链接';setTimeout(()=>$('share').textContent='邀请',2000)}
+ catch{prompt('邀请链接',link.href)}
+ frame.contentWindow.focus()
+}
+const requested=new URLSearchParams(location.hash.slice(1)).get('join')
+if(codePattern.test(requested)){
+ show('setup');$('code').value=requested
+ $('network').textContent='收到组队邀请　/　输入呼号后加入房间'
+ $('name').focus()
+}
 function position(me,p){
  if(!p.m)return '加载中'
  const regions=['港湾高城','槐安里','杉林场','白脊山']

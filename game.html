@@ -12,7 +12,49 @@
  }
  try{
   const meta=await (await fetch('build.json',{cache:'no-cache'})).json()
-  let loaded=0
+  let last=-1,cache
+  const loaded=meta.files.map(()=>0)
+  if(window.isSecureContext&&'caches' in window)try{cache=await caches.open('last-isle-v102')}catch{}
+  function progress(i,n){
+   loaded[i]=n
+   const pc=Math.floor(99*loaded.reduce((s,k)=>s+k,0)/meta.size)
+   if(pc!==last){lobby.progress(pc);last=pc}
+  }
+  async function verify(bytes,f){
+   if(bytes.byteLength!==f.bytes)return false
+   if(!crypto.subtle||!f.sha256)return true
+   const sha=await crypto.subtle.digest('SHA-256',bytes)
+   return Array.from(new Uint8Array(sha),x=>x.toString(16).padStart(2,'0')).join('')===f.sha256
+  }
+  async function download(f,i,round){
+   const path=f.name+'?rev='+f.sha256.slice(0,12)
+   if(!round&&cache)try{
+    const entry=await cache.match(path)
+    if(entry){
+     const bytes=await entry.arrayBuffer()
+     if(await verify(bytes,f)){progress(i,f.bytes);return bytes}
+    }
+   }catch{}
+   const ctl=new AbortController()
+   let alarm
+   function restart(){clearTimeout(alarm);alarm=setTimeout(()=>ctl.abort(),30000)}
+   restart()
+   try{
+    const res=await fetch(path,{cache:round?'reload':'default',signal:ctl.signal})
+    if(!res.ok)throw Error(res.status)
+    const bytes=new Uint8Array(f.bytes),reader=res.body.getReader()
+    let offset=0
+    for(;;){
+     const {value,done}=await reader.read()
+     if(done)break
+     restart()
+     bytes.set(value,offset);offset+=value.length;progress(i,offset)
+    }
+    if(offset!==f.bytes||!await verify(bytes,f))throw Error('资源校验失败')
+    if(cache)try{await cache.put(path,new Response(bytes))}catch{}
+    return bytes
+   }finally{clearTimeout(alarm)}
+  }
   const files=new Array(meta.files.length)
   const jobs=meta.files.map((f,i)=>({f,i}))
   async function worker(){
@@ -20,12 +62,8 @@
     const {f,i}=jobs.shift()
     for(let t=0;t<3;t++){
      try{
-      const res=await fetch(f.name,{cache:t?'reload':'default'})
-      if(!res.ok)throw Error(res.status)
-      const data=await res.arrayBuffer()
-      if(data.byteLength!==f.bytes)throw Error('下载不完整')
-      files[i]=data;loaded+=f.bytes;lobby.progress(Math.round(99*loaded/meta.size));break
-     }catch(e){if(t===2)throw e}
+      files[i]=await download(f,i,t);break
+     }catch(e){if(t===2)throw e;progress(i,0);await new Promise(ok=>setTimeout(ok,700*(t+1)))}
     }
    }
   }

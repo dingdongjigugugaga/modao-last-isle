@@ -14,7 +14,7 @@
   <button id="solo" class="gold">单人模式 <span>继续旅程　↗</span></button>
   <button id="multi">多人模式 <span>2 – 4 人　↗</span></button>
  </div>
- <p>一昼夜 120 分钟　·　17:00 入夜<br>夜间感染者听得更远，追得更快。</p>
+ <p>白昼 50 分钟　/　长夜 70 分钟<br>17:00 入夜，感染者听得更远，追得更快。</p>
 </section>
 <section id="setup" hidden>
  <div class="sub" id="network">末岛　/　长夜同行</div>
@@ -24,7 +24,7 @@
  <button class="gold" id="create">创建房间 <span>生成房间号　＋</span></button>
  <div class="or">或加入队友</div>
  <div class="join"><input id="code" aria-label="房间号" maxlength="8" spellcheck="false" placeholder="8 位房间号" autocomplete="off"><button id="join">加入房间</button></div>
- <p>同一航线，共享地面追击与南线物资。任务和背包各自保留。房主离开后本局结束，不写入单人存档。</p>
+ <p>共享地面追击与南线物资，任务和背包各自独立。房主离开后本局结束，不写入单人存档。</p>
  <p class="notice">点对点连接可能向队友显示网络地址，请只与熟人分享房间号。</p>
  <button class="flat" id="back">←　返回</button>
 </section>
@@ -38,6 +38,6 @@
 </section>
 <footer>PC · 键鼠游玩　 /　首次加载约 55 MB</footer>
 </main>
-<div id="session" hidden><button id="tag" title="复制房间号"></button><button id="squad" hidden>小队</button><button id="exit">离开</button><div id="roster" hidden></div></div>
+<div id="session" hidden><button id="tag" title="复制房间号"></button><button id="share" hidden title="复制队友可直接打开的链接">邀请</button><button id="squad" hidden>小队</button><button id="exit">离开</button><div id="roster" hidden></div></div>
 <script src="peer.min.js"></script><script type="module" src="lobby.mjs"></script>
 </body></html>
